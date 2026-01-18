@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Chat Analysis</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>WhatsApp Chat Analysis</h1>
+            <p>Analyze your chat history with advanced insights</p>
+        </div>
+
+        {% if not file_uploaded %}
+        <!-- Upload Section -->
+        <div class="card upload-section">
+            <form action="/" method="post" enctype="multipart/form-data" style="text-align: center;">
+                <label for="file" class="file-label">Select Chat File (.txt)</label>
+                <input type="file" name="file" id="file" class="file-input" required onchange="this.form.submit()">
+                <p style="margin-top: 20px; color: #aaa;">Export your chat without media from WhatsApp to get the .txt
+                    file</p>
+            </form>
+        </div>
+        {% endif %}
+
+        {% if file_uploaded %}
+        <!-- Analysis Controls -->
+        <div class="controls">
+            <form action="/analyze" method="post" style="display: flex; align-items: center;">
+                <span style="font-size: 1.2rem; margin-right: 15px;">Show Analysis For:</span>
+                <select name="selected_user">
+                    {% for user in user_list %}
+                    <option value="{{ user }}" {% if user==selected_user %}selected{% endif %}>{{ user }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn">Show Analysis</button>
+            </form>
+            <form action="/" method="get" style="margin-left: 20px;">
+                <button type="submit" class="btn" style="background-color: #444;">Re-upload</button>
+            </form>
+        </div>
+        {% endif %}
+
+        {% if analysis_done %}
+        <!-- Top Stats -->
+        <div class="stats-grid">
+            <div class="stat-item card">
+                <span class="stat-num">{{ num_messages }}</span>
+                <span class="stat-label">Total Messages</span>
+            </div>
+            <div class="stat-item card">
+                <span class="stat-num">{{ words }}</span>
+                <span class="stat-label">Total Words</span>
+            </div>
+            <div class="stat-item card">
+                <span class="stat-num">{{ num_links }}</span>
+                <span class="stat-label">Media / Links</span>
+            </div>
+            <!-- Sentiment or other simple stat could go here -->
+        </div>
+
+        <!-- Timelines -->
+        <div class="plot-row">
+            <div class="plot-col card">
+                <h2>Monthly Timeline</h2>
+                <img src="data:image/png;base64,{{ monthly_timeline }}" alt="Monthly Timeline">
+            </div>
+            <div class="plot-col card">
+                <h2>Daily Timeline</h2>
+                <img src="data:image/png;base64,{{ daily_timeline }}" alt="Daily Timeline">
+            </div>
+        </div>
+
+        <!-- Activity Map -->
+        <div class="card">
+            <h2>Activity Map</h2>
+            <div class="plot-row">
+                <div class="plot-col">
+                    <h3>Most Busy Day</h3>
+                    <img src="data:image/png;base64,{{ busy_day_plot }}" alt="Busy Day">
+                </div>
+                <div class="plot-col">
+                    <h3>Most Busy Month</h3>
+                    <img src="data:image/png;base64,{{ busy_month_plot }}" alt="Busy Month">
+                </div>
+            </div>
+        </div>
+
+        <!-- Heatmap -->
+        {% if heatmap_plot %}
+        <div class="card">
+            <h2>Weekly Activity Heatmap</h2>
+            <img src="data:image/png;base64,{{ heatmap_plot }}" alt="Heatmap">
+        </div>
+        {% endif %}
+
+        <!-- Most Busy Users & Emoji -->
+        <div class="plot-row">
+            {% if most_busy_plot %}
+            <div class="plot-col card">
+                <h2>Most Busy Users</h2>
+                <img src="data:image/png;base64,{{ most_busy_plot }}" alt="Most Busy Users">
+                <div style="margin-top: 20px; color: #fff;">
+                    <!-- Use simple loop for table or inject html -->
+                    <table>
+                        <tr>
+                            <th>User</th>
+                            <th>Percentage</th>
+                        </tr>
+                        {% for row in most_busy_df %}
+                        <tr>
+                            <td>{{ row.name }}</td>
+                            <td>{{ row.percent }}%</td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="plot-col card">
+                <h2>Emoji Analysis</h2>
+                {% if emoji_data %}
+                <table>
+                    <tr>
+                        <th>Emoji</th>
+                        <th>Count</th>
+                    </tr>
+                    {% for row in emoji_data %}
+                    <tr>
+                        <td style="font-size: 1.5rem;">{{ row.Emoji }}</td>
+                        <td>{{ row.Count }}</td>
+                    </tr>
+                    {% endfor %}
+                </table>
+                {% else %}
+                <p>No emojis found.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Word Cloud -->
+        <div class="card">
+            <h2>Word Cloud</h2>
+            <img src="data:image/png;base64,{{ wordcloud_plot }}" alt="Word Cloud" style="width: 100%;">
+        </div>
+
+        <!-- Most Common Words -->
+        {% if common_words_plot %}
+        <div class="card">
+            <h2>Most Common Words</h2>
+            <img src="data:image/png;base64,{{ common_words_plot }}" alt="Common Words">
+        </div>
+        {% endif %}
+
+        {% endif %}
+
+    </div>
+
+</body>
+
+</html>
